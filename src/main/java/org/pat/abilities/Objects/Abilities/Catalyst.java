@@ -1,25 +1,19 @@
 package org.pat.abilities.Objects.Abilities;
 
-import io.papermc.paper.math.Rotation;
-import net.kyori.adventure.key.Key;
-import net.kyori.adventure.sound.SoundStop;
-import net.minecraft.world.level.block.SoundType;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.SculkShrieker;
-import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.type.SculkVein;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.*;
-import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
-import org.pat.abilities.Listeners.CatalystCorruptStacks;
+import org.pat.abilities.Listeners.AbilityListeners.CatalystCorruptStacks;
 import org.pat.abilities.Objects.AbilityUtil;
 import org.pat.abilities.Objects.InterfaceActions;
 import org.pat.abilities.TilsU;
@@ -29,7 +23,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 
-import static org.pat.abilities.Listeners.CatalystCorruptStacks.*;
+import static org.pat.abilities.Listeners.AbilityListeners.CatalystCorruptStacks.*;
 
 public interface Catalyst extends InterfaceActions {
 

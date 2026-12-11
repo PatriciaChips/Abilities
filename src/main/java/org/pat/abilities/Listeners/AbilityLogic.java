@@ -155,6 +155,8 @@ public class AbilityLogic implements Listener {
             long primaryCooldown = ability.getPrimaryCooldown();
             long secondaryCooldown = ability.getSecondaryCooldown();
 
+            AbilityUtil.frozone.getSecondaryCooldown();
+
             if (e.getHand() == EquipmentSlot.HAND) {
                 if (item != null) {
                     if (ability.isPrimaryMaterial(item)) {
@@ -205,7 +207,7 @@ public class AbilityLogic implements Listener {
                                         applyItemModelData(ability, p.getInventory().getStorageContents(), p);
                                     }, 2);
                                 }
-                            }, (ability.getPrimaryCooldown() * 20) - 1);
+                            }, (ability.getSecondaryCooldown() * 20) - 1);
                             /***/
 
                             AbilityLogic.secondaryCooldown.remove(uuid);
@@ -354,8 +356,8 @@ public class AbilityLogic implements Listener {
                             item.setData(DataComponentTypes.ENCHANTABLE, axe.getData(DataComponentTypes.ENCHANTABLE));
                         if (axe.hasData(DataComponentTypes.REPAIRABLE))
                             item.setData(DataComponentTypes.REPAIRABLE, axe.getData(DataComponentTypes.REPAIRABLE));
-                        if (axe.hasData(DataComponentTypes.SWING_ANIMATION))
-                            item.setData(DataComponentTypes.SWING_ANIMATION, axe.getData(DataComponentTypes.SWING_ANIMATION));
+                        if (axe.hasData(DataComponentTypes.ATTACK_ANIMATION))
+                            item.setData(DataComponentTypes.ATTACK_ANIMATION, axe.getData(DataComponentTypes.ATTACK_ANIMATION));
                         /**
                         if (axe.hasData(DataComponentTypes.STORED_ENCHANTMENTS))
                             item.setData(DataComponentTypes.STORED_ENCHANTMENTS, axe.getData(DataComponentTypes.STORED_ENCHANTMENTS));

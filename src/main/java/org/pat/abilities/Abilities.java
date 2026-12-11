@@ -1,20 +1,18 @@
 package org.pat.abilities;
 
-import io.netty.channel.Channel;
+//import io.netty.channel.Channel;
 import it.unimi.dsi.fastutil.Pair;
-import net.minecraft.network.Connection;
-import net.minecraft.server.level.ServerPlayer;
-import org.bukkit.Bukkit;
+//import net.minecraft.network.Connection;
+//import net.minecraft.server.level.ServerPlayer;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
-import org.bukkit.craftbukkit.v1_21_R7.entity.CraftPlayer;
-import org.bukkit.entity.BlockDisplay;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.Player;
+//import org.bukkit.craftbukkit.v1_21_R7.entity.CraftPlayer;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.pat.abilities.Commands.Ability;
 import org.pat.abilities.Commands.Abug;
 import org.pat.abilities.Listeners.*;
+import org.pat.abilities.Listeners.AbilityListeners.CatalystCorruptStacks;
+import org.pat.abilities.Listeners.AbilityListeners.FrozoneEvents;
 import org.pat.abilities.Objects.Abilities.Catalyst;
 import org.pat.abilities.Objects.AbilityUtil;
 
@@ -30,17 +28,16 @@ public final class Abilities extends JavaPlugin {
     // So I have a way to stop players from selecting an ability from the GUI
     public static Set<UUID> abilityBanned = new HashSet<>();
 
-
-
     @Override
     public void onEnable() {
+
 
         saveDefaultConfig();
 
         /** Injector function for detecting when a player cancels their ability charge */
-        for (Player p : Bukkit.getOnlinePlayers()) {
-            FoodCancelInjector.inject(p);
-        }
+        //for (Player p : Bukkit.getOnlinePlayers()) {
+        //    FoodCancelInjector.inject(p);
+        //}
 
         /** Write shit to config if it isn't already - While also adding any custom changed cooldowns 💦 */
         for (AbilityUtil abil : AbilityUtil.values()) {
@@ -60,6 +57,7 @@ public final class Abilities extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new Join(), this);
         getServer().getPluginManager().registerEvents(new ClickInv(), this);
         getServer().getPluginManager().registerEvents(new CatalystCorruptStacks(), this);
+        getServer().getPluginManager().registerEvents(new FrozoneEvents(), this);
 
     }
 
@@ -71,6 +69,7 @@ public final class Abilities extends JavaPlugin {
             Catalyst.shriekers.get(shriekers).remove();
         }
 
+        /**
         for (Player p : Bukkit.getOnlinePlayers()) {
             try {
                 ServerPlayer sp = ((CraftPlayer) p).getHandle();
@@ -87,7 +86,7 @@ public final class Abilities extends JavaPlugin {
                 }
             } catch (Exception ignored) {}
         }
-
+         */
 
     }
 }

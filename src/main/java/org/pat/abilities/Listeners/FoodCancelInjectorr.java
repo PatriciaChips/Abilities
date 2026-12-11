@@ -1,14 +1,14 @@
 package org.pat.abilities.Listeners;
 
-import io.netty.channel.Channel;
-import io.netty.channel.ChannelDuplexHandler;
-import io.netty.channel.ChannelHandlerContext;
+//import io.netty.channel.Channel;
+//import io.netty.channel.ChannelDuplexHandler;
+//import io.netty.channel.ChannelHandlerContext;
 import io.papermc.paper.datacomponent.DataComponentTypes;
-import net.minecraft.network.Connection;
-import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.ServerCommonPacketListenerImpl;
-import org.bukkit.craftbukkit.v1_21_R7.entity.CraftPlayer;
+//import net.minecraft.network.Connection;
+//import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
+//import net.minecraft.server.level.ServerPlayer;
+//import net.minecraft.server.network.ServerCommonPacketListenerImpl;
+//import org.bukkit.craftbukkit.v1_21_R7.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.pat.abilities.Objects.AbilityUtil;
@@ -16,8 +16,9 @@ import org.pat.abilities.TilsU;
 
 import java.lang.reflect.Field;
 
-public class FoodCancelInjector {
+public class FoodCancelInjectorr {
 
+    /**
     public static Field CONNECTION_FIELD;
     public static Field REAL_CHANNEL_FIELD;
 
@@ -93,5 +94,7 @@ public class FoodCancelInjector {
         } catch (Exception e) {
             e.printStackTrace();
         }
+
     }
+     */
 }

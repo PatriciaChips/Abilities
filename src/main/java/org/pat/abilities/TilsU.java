@@ -1,14 +1,19 @@
 package org.pat.abilities;
 
 import org.bukkit.ChatColor;
+import org.bukkit.Location;
+import org.bukkit.Particle;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitScheduler;
+import org.bukkit.util.Vector;
 import org.pat.abilities.Listeners.AbilityLogic;
 import org.pat.abilities.Objects.AbilityUtil;
 import org.pat.pattyEssentialsV3.ColoredText;
 import org.pat.pattyEssentialsV3.Utils;
 
+import javax.annotation.Nullable;
 import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.regex.Matcher;
@@ -68,6 +73,7 @@ public class TilsU {
         }
         return id.toString();
     }
+
     private static final Pattern HEX_PATTERN = Pattern.compile("&#(\\w{5}[0-9a-fA-F])");
     public static String t(String textToTranslate) {
         Matcher matcher = HEX_PATTERN.matcher(textToTranslate);
@@ -77,6 +83,23 @@ public class TilsU {
         }
 
         return ChatColor.translateAlternateColorCodes('&', matcher.appendTail(buffer).toString());
+    }
+
+    public static void drawLine(Location start, Location end, double spacing, Particle particle, @Nullable Particle.DustTransition dt) {
+        World world = start.getWorld();
+        if (world == null || !world.equals(end.getWorld())) return;
+
+        Vector direction = end.toVector().subtract(start.toVector());
+        double length = direction.length();
+        if (length == 0) return;
+
+        direction.normalize().multiply(spacing); // one step per particle
+
+        Location current = start.clone();
+        for (double d = 0; d < length; d += spacing) {
+            world.spawnParticle(particle, current, 1, 0, 0, 0, (dt != null ? dt : 0));
+            current.add(direction);
+        }
     }
 
 }

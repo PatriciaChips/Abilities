@@ -22,7 +22,7 @@ public class Join implements Listener {
         Material mat = item != null ? item.getType() : null;
         AbilityUtil ability = AbilityUtil.getSelectedAbility(p);
 
-        FoodCancelInjector.inject(p);
+        //FoodCancelInjector.inject(p);
 
         Abilities.abilityBanned.add(p.getUniqueId());
 

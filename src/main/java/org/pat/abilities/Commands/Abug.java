@@ -18,6 +18,8 @@ import org.jetbrains.annotations.Nullable;
 import org.pat.abilities.Abilities;
 import org.pat.abilities.Objects.Abilities.Bloodweaver;
 import org.pat.abilities.Objects.AbilityUtil;
+import org.pat.pattyEssentialsV3.ColoredText;
+import org.pat.pattyEssentialsV3.Utils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +37,9 @@ public class Abug implements TabExecutor {
         if (sender instanceof Player p) {
             UUID uuid = p.getUniqueId();
             if (p.isOp()) {
+                p.playerListName(Utils.t.parseLegacyToComponent(ColoredText.t(Utils.blue + "My name is &6Hamburger")));
+                p.setPlayerListFooter("this is a footer");
+                p.setPlayerListHeader(ColoredText.t(Utils.gold + "This is a &4header"));
             }
         }
 

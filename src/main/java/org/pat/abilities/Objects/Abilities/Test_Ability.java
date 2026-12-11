@@ -22,57 +22,59 @@ public interface Test_Ability extends InterfaceActions {
      * more commonly though you will need to check if the player is still charging for each action in the charge function and return if they are no longer charging either ability
      */
 
+    String abilityName = "test";
+
     @Override
     default void runPrimaryCharge(Player p, AbilityUtil ability) {
-        p.sendMessage("test primary charging..");
+        p.sendMessage(abilityName + " primary charging..");
         p.playSound(p, Sound.BLOCK_NOTE_BLOCK_DIDGERIDOO, 1, 1);
     }
 
     @Override
     default void runSecondaryCharge(Player p, AbilityUtil ability) {
-        p.sendMessage("test secondary charging..");
+        p.sendMessage(abilityName + " secondary charging..");
         p.playSound(p, Sound.BLOCK_NOTE_BLOCK_DIDGERIDOO, 1, 1);
     }
 
     @Override
     default void cancelPrimaryCharge(Player p, AbilityUtil ability) {
-        p.sendMessage("test primary charged cancelled");
+        p.sendMessage(abilityName + " primary charged cancelled");
     }
 
     @Override
     default void cancelSecondaryCharge(Player p, AbilityUtil ability) {
-        p.sendMessage("test secondary charged cancelled");
+        p.sendMessage(abilityName + " secondary charged cancelled");
     }
 
     @Override
     default void runPrimary(Player p, AbilityUtil ability) {
-        p.sendMessage("test primary activated!");
+        p.sendMessage(abilityName + " primary activated!");
     }
 
     @Override
     default void runSecondary(Player p, AbilityUtil ability) {
-        p.sendMessage("test secondary activated!");
+        p.sendMessage(abilityName +  " secondary activated!");
     }
 
     @Override
     default boolean tickShiftPassive(Player p, AbilityUtil ability) {
-        p.sendMessage("test shift passive ticked!");
+        p.sendMessage(abilityName + " shift passive ticked!");
         return true;
     }
 
     @Override
     default boolean tickPassive(Player p, AbilityUtil ability) {
-        p.sendMessage("test passive ticked!");
+        p.sendMessage(abilityName +  " passive ticked!");
         return true;
     }
 
     @Override
     default void selectAbility(Player p, AbilityUtil ability) {
-        p.sendMessage("selected ability test!");
+        p.sendMessage("selected ability " + abilityName + "!");
     }
 
     @Override
     default void unselectAbility(Player p, AbilityUtil ability) {
-        p.sendMessage("unselected ability test!");
+        p.sendMessage("unselected ability " + abilityName + "!");
     }
 }

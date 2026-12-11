@@ -1,8 +1,11 @@
 name: Abilities
 version: '1'
 main: org.pat.abilities.Abilities
-api-version: '1.21'
+api-version: '26.3'
 authors: [ PatriciaChips ]
+softdepend:
+  - PattyEssentialsV3
+  - PattyEventV3
 commands:
   abug:
   ability:

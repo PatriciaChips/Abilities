@@ -2,6 +2,7 @@ package org.pat.abilities.Objects;
 
 import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
 import it.unimi.dsi.fastutil.Pair;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Tag;
@@ -14,6 +15,7 @@ import org.pat.abilities.Abilities;
 import org.pat.abilities.Listeners.AbilityLogic;
 import org.pat.abilities.Objects.Abilities.Bloodweaver;
 import org.pat.abilities.Objects.Abilities.Catalyst;
+import org.pat.abilities.Objects.Abilities.Frozone;
 import org.pat.abilities.Objects.Abilities.Test_Ability;
 import org.pat.abilities.TilsU;
 
@@ -83,7 +85,23 @@ public enum AbilityUtil {
                 builder.add(InterfaceActions.class, new Bloodweaver() {
                 });
 
+            }),
+    frozone(Material.PRISMARINE_SHARD, 0, 30, 20, 1, Tag.ITEMS_SPEARS, Material.MACE, new Affinity[]{Affinity.movement}, null, ItemUseAnimation.TRIDENT, 0, 20, null, null, null, null,
+            "Ice Walk",
+            "Frost-fang Barrage",
+            "",
+            "Fuel",
+            "",
+            "",
+            "",
+            "Fuel naturally regenerates over time at a rate of 2 per second, standing on ANY ice will double this speed. Max 100 fuel." +
+                    "\n" +
+                    "You are immune to the freeze and slowness effect.",
+            builder -> {
+                builder.add(InterfaceActions.class, new Frozone() {
+                });
             });
+
 
     private Material guiItem;
 
@@ -269,7 +287,7 @@ public enum AbilityUtil {
             item.setType(Material.valueOf(item.getPersistentDataContainer().get(new NamespacedKey(TilsU.plugin, "material"), PersistentDataType.STRING)));
 
         if (primaryMaterialIdentifier instanceof Material)
-            return primaryMaterialIdentifier == item.getType();
+            return primaryMaterialIdentifier.equals(item.getType());
 
         if (primaryMaterialIdentifier instanceof Tag tag)
             return tag.isTagged(item.getType());
@@ -291,7 +309,7 @@ public enum AbilityUtil {
             item.setType(Material.valueOf(item.getPersistentDataContainer().get(new NamespacedKey(TilsU.plugin, "material"), PersistentDataType.STRING)));
 
         if (secondaryMaterialIdentifier instanceof Material)
-            return secondaryMaterialIdentifier == item.getType();
+            return secondaryMaterialIdentifier.equals(item.getType());
 
         if (secondaryMaterialIdentifier instanceof Tag tag)
             return tag.isTagged(item.getType());
