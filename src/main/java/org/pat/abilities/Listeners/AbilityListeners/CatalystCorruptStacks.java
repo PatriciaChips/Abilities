@@ -46,38 +46,38 @@ public class CatalystCorruptStacks implements Listener {
         }
     }
 
-    @EventHandler
-    public void popCorruptStack (EntityDamageByEntityEvent e) {
-        if (e.getDamager() instanceof Player p) {
-            if (TilsU.getSelectedAbility(p) == null) return;
-            if (TilsU.getSelectedAbility(p).equals(AbilityUtil.catalyst)) {
-                if (AbilityUtil.getSelectedAbility(p).isSecondaryMaterial(p.getInventory().getItemInMainHand()) && e.getEntity() instanceof Player damaged) {
-                    if (e.getDamage() > 10 && corruptionStacks.get(damaged) != null && e.getFinalDamage() > 0) {
-                        corruptionStacks.remove(damaged);
-                        Damageable bootsMeta = (Damageable) damaged.getEquipment().getBoots().getItemMeta();
-                        bootsMeta.setDamage(bootsMeta.getDamage()+5);
-                        damaged.getEquipment().getBoots().setItemMeta(bootsMeta);
-
-                        Damageable leggingsMeta = (Damageable) damaged.getEquipment().getLeggings().getItemMeta();
-                        leggingsMeta.setDamage(leggingsMeta.getDamage()+5);
-                        damaged.getEquipment().getLeggings().setItemMeta(leggingsMeta);
-
-                        Damageable chestplateMeta = (Damageable) damaged.getEquipment().getChestplate().getItemMeta();
-                        chestplateMeta.setDamage(chestplateMeta.getDamage()+5);
-                        damaged.getEquipment().getChestplate().setItemMeta(chestplateMeta);
-
-                        Damageable helmetMeta = (Damageable) damaged.getEquipment().getHelmet().getItemMeta();
-                        helmetMeta.setDamage(helmetMeta.getDamage()+5);
-                        damaged.getEquipment().getHelmet().setItemMeta(helmetMeta);
-                        damaged.getWorld().spawnParticle(Particle.BLOCK_CRUMBLE,damaged.getLocation().add(0,0.5,0),20,0.5,0.5,0.5,Material.SCULK.createBlockData());
-                        damaged.getWorld().playSound(damaged.getLocation(), Sound.ENTITY_ITEM_BREAK,1,0.6f);
-                        damaged.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 2, 20));
-                        Catalyst.spread(getHighestBlockBelow((int) damaged.getLocation().y(),damaged.getLocation()).getLocation(),0,0,10,1,0);
-                    }
-                }
-            }
-        }
-    }
+//    @EventHandler
+//    public void popCorruptStack (EntityDamageByEntityEvent e) {
+//        if (e.getDamager() instanceof Player p) {
+//            if (TilsU.getSelectedAbility(p) == null) return;
+//            if (TilsU.getSelectedAbility(p).equals(AbilityUtil.catalyst)) {
+//                if (AbilityUtil.getSelectedAbility(p).isSecondaryMaterial(p.getInventory().getItemInMainHand()) && e.getEntity() instanceof Player damaged) {
+//                    if (e.getDamage() > 10 && corruptionStacks.get(damaged) != null && e.getFinalDamage() > 0) {
+//                        corruptionStacks.remove(damaged);
+//                        Damageable bootsMeta = (Damageable) damaged.getEquipment().getBoots().getItemMeta();
+//                        bootsMeta.setDamage(bootsMeta.getDamage()+5);
+//                        damaged.getEquipment().getBoots().setItemMeta(bootsMeta);
+//
+//                        Damageable leggingsMeta = (Damageable) damaged.getEquipment().getLeggings().getItemMeta();
+//                        leggingsMeta.setDamage(leggingsMeta.getDamage()+5);
+//                        damaged.getEquipment().getLeggings().setItemMeta(leggingsMeta);
+//
+//                        Damageable chestplateMeta = (Damageable) damaged.getEquipment().getChestplate().getItemMeta();
+//                        chestplateMeta.setDamage(chestplateMeta.getDamage()+5);
+//                        damaged.getEquipment().getChestplate().setItemMeta(chestplateMeta);
+//
+//                        Damageable helmetMeta = (Damageable) damaged.getEquipment().getHelmet().getItemMeta();
+//                        helmetMeta.setDamage(helmetMeta.getDamage()+5);
+//                        damaged.getEquipment().getHelmet().setItemMeta(helmetMeta);
+//                        p.getWorld().spawnParticle(Particle.BLOCK_CRUMBLE,damaged.getLocation().add(0,0.5,0),20,0.5,0.5,0.5,Material.SCULK.createBlockData());
+//                        damaged.getWorld().playSound(damaged.getLocation(), Sound.ENTITY_ITEM_BREAK,1,0.6f);
+//                        damaged.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 2, 20));
+//                        Catalyst.spread(getHighestBlockBelow((int) damaged.getLocation().y(),damaged.getLocation()).getLocation(),0,0,10,1,0);
+//                    }
+//                }
+//            }
+//        }
+//    }
 
     public static Block getHighestBlockBelow (int y, Location location) {
 

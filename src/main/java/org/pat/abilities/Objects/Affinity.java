@@ -3,7 +3,7 @@ package org.pat.abilities.Objects;
 import org.pat.pattyEssentialsV3.Utils;
 
 public enum Affinity {
-    movement(Utils.lightblue + "Movement"),
+    movement(Utils.blue + "Movement"),
     passive(Utils.green + "Passive"),
     combat(Utils.darkred + "Combative"),
     support(Utils.lightred + "Support");

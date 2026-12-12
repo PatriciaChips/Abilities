@@ -8,6 +8,7 @@ import org.bukkit.block.data.type.SculkVein;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.*;
+import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -170,7 +171,6 @@ new BukkitRunnable() {
     @Override
     default void runPrimary(Player p, AbilityUtil ability) {
         p.getWorld().playSound(p.getLocation(),Sound.BLOCK_SCULK_SHRIEKER_SHRIEK,1,1);
-        Location spreadLocation = p.getEyeLocation();
 
         new BukkitRunnable() {
             int count = 0;
@@ -187,58 +187,29 @@ new BukkitRunnable() {
             }
         }.runTaskTimer(TilsU.plugin,0,4);
 
-        if (primaryChargeRunnable.get(p) != null && !primaryChargeRunnable.get(p).isCancelled()) {
-            primaryChargeRunnable.get(p).cancel();
+        for (Player damaged : corruptionStacks.keySet()) {
+            if (damaged.getLocation().distance(p.getLocation()) < 30) {
+                org.bukkit.inventory.meta.Damageable bootsMeta = (org.bukkit.inventory.meta.Damageable) damaged.getEquipment().getBoots().getItemMeta();
+                bootsMeta.setDamage(bootsMeta.getDamage() + 5);
+                damaged.getEquipment().getBoots().setItemMeta(bootsMeta);
 
+                org.bukkit.inventory.meta.Damageable leggingsMeta = (org.bukkit.inventory.meta.Damageable) damaged.getEquipment().getLeggings().getItemMeta();
+                leggingsMeta.setDamage(leggingsMeta.getDamage() + 5);
+                damaged.getEquipment().getLeggings().setItemMeta(leggingsMeta);
 
-            for (Block shrieker : shriekers.keySet()) {
-                if (shrieker.getLocation().distance(p.getLocation()) < 30) {
-                    p.getWorld().playSound(p.getLocation(), Sound.ENTITY_WARDEN_DIG, 1, 1);
-                    SculkShrieker sculkShrieker = (SculkShrieker) shrieker.getState();
-                    new BukkitRunnable() {
-                        int sinkSteps = 10;
+                org.bukkit.inventory.meta.Damageable chestplateMeta = (org.bukkit.inventory.meta.Damageable) damaged.getEquipment().getChestplate().getItemMeta();
+                chestplateMeta.setDamage(chestplateMeta.getDamage() + 5);
+                damaged.getEquipment().getChestplate().setItemMeta(chestplateMeta);
 
-                        @Override
-                        public void run() {
-                            p.teleport(p.getLocation().add(0, -0.25, 0));
-                            sinkSteps--;
-                            if (sinkSteps <= 0) {
-                                Vector teleportLocation = shrieker.getLocation().toVector().subtract(p.getLocation().toVector().normalize().multiply(1));
-                                p.teleport(teleportLocation.toLocation(p.getWorld()).toHighestLocation().add(0, -2.5, 0));
-                                sculkShrieker.setWarningLevel(0);
-                                sculkShrieker.tryShriek(p);
-                                p.getWorld().playSound(sculkShrieker.getLocation(), Sound.ENTITY_WARDEN_EMERGE, 1, 1);
-                                connectedSculkBlocks.put(p, new ArrayList<>());
-                                getConnectedSculkBlocksToLocation(p, sculkShrieker.getLocation());
-                                List<Block> closeSculk = new ArrayList<>();
-                                for (Block sculk : connectedSculkBlocks.get(p)) {
-                                    if (sculk.getLocation().distance(p.getLocation()) < 5) {
-                                        closeSculk.add(sculk);
-                                    }
-                                }
-                                cancel();
-                                new BukkitRunnable() {
-
-                                    @Override
-                                    public void run() {
-                                        p.teleport(p.getLocation().add(0, 0.25, 0));
-
-                                        for (Block sculk : closeSculk) {
-                                            sculk.getLocation().getWorld().spawnParticle(Particle.BLOCK_CRUMBLE, sculk.getLocation().clone().add(0.5, 1.1, 0.5), 5, 0.5, 0, 0.5, 0, sculk.getBlockData());
-                                        }
-                                        if (p.getLocation().y() > p.getLocation().toHighestLocation().y() + 1) {
-                                            cancel();
-                                        }
-                                    }
-                                }.runTaskTimer(TilsU.plugin, 0, 2);
-                            }
-                        }
-                    }.runTaskTimer(TilsU.plugin, 0, 2);
-                    break;
-                }
+                org.bukkit.inventory.meta.Damageable helmetMeta = (Damageable) damaged.getEquipment().getHelmet().getItemMeta();
+                helmetMeta.setDamage(helmetMeta.getDamage() + 5);
+                damaged.getEquipment().getHelmet().setItemMeta(helmetMeta);
+                p.getWorld().spawnParticle(Particle.BLOCK_CRUMBLE, damaged.getLocation().add(0, 0.5, 0), 20, 0.5, 0.5, 0.5, Material.SCULK.createBlockData());
+                damaged.getWorld().playSound(damaged.getLocation(), Sound.ENTITY_ITEM_BREAK, 1, 0.6f);
+                damaged.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 2, 20));
+                Catalyst.spread(getHighestBlockBelow((int) damaged.getLocation().y(), damaged.getLocation()).getLocation(), 0, 0, 10, 1, 0);
             }
-        } else {
-            spread(getHighestBlockBelow((int)spreadLocation.y(),spreadLocation).getLocation(),0,0,15,0,0);
+            corruptionStacks.remove(damaged);
         }
     }
 
@@ -539,27 +510,6 @@ new BukkitRunnable() {
                                 }, 5);
 
                                 spread(block.getLocation(), speed, timer + 1, length, speed, failCount);
-
-                            } else {
-                                if (block.getType().equals(Material.SCULK)) {
-                                    if (failCount > 10) {
-
-                                        Block relativeUp = block.getRelative(BlockFace.UP);
-                                        playSculkSpreadEffects( block.getRelative(BlockFace.UP), false, true);
-                                        relativeUp.setType(Material.SCULK_SHRIEKER);
-                                        BlockDisplay shriekerDisplay = (BlockDisplay) block.getWorld().spawnEntity(relativeUp.getLocation(), EntityType.BLOCK_DISPLAY);
-                                        shriekerDisplay.setBlock(relativeUp.getBlockData());
-                                        shriekerDisplay.setVisibleByDefault(false);
-                                        shriekerCheckDestroyedRunnable(shriekerDisplay, relativeUp);
-                                        return;
-                                    }
-
-
-                                    playSculkSpreadEffects(block, true, false);
-                                    spread(loc, 1, timer, length, 1, failCount + 1);
-                                } else {
-                                    spread(loc, 1, timer, length, 1, failCount);
-                                }
 
                             }
                         }
