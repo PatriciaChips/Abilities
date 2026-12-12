@@ -207,7 +207,8 @@ new BukkitRunnable() {
                 p.getWorld().spawnParticle(Particle.BLOCK_CRUMBLE, damaged.getLocation().add(0, 0.5, 0), 20, 0.5, 0.5, 0.5, Material.SCULK.createBlockData());
                 damaged.getWorld().playSound(damaged.getLocation(), Sound.ENTITY_ITEM_BREAK, 1, 0.6f);
                 damaged.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 2, 20));
-                Catalyst.spread(getHighestBlockBelow((int) damaged.getLocation().y(), damaged.getLocation()).getLocation(), 0, 0, 5*corruptionStacks.get(damaged), 1, 0);
+                Bukkit.broadcastMessage(5*corruptionStacks.get(damaged) + "");
+                spread(getHighestBlockBelow((int) damaged.getLocation().y(), damaged.getLocation()).getLocation(), 0, 0, 5*corruptionStacks.get(damaged), 1, 0);
             }
             corruptionStacks.remove(damaged);
         }
@@ -404,7 +405,7 @@ new BukkitRunnable() {
             check.add(loc.getBlock().getRelative(BlockFace.SOUTH).getRelative(BlockFace.DOWN));
             check.add(loc.getBlock().getRelative(BlockFace.WEST).getRelative(BlockFace.DOWN));
             for (Block block1 : check) {
-                if (block1.getType().isOccluding() == true && block1.getRelative(BlockFace.UP).getType().isOccluding() == false) {
+                if (block1.getType().isOccluding() && !block1.getRelative(BlockFace.UP).getType().isOccluding()) {
                     Bukkit.getScheduler().scheduleSyncDelayedTask(TilsU.plugin, new Runnable() {
                         Block block = loc.getBlock();
 
@@ -460,9 +461,9 @@ new BukkitRunnable() {
                                 }
                             }
 
-                            if (block.getType() != Material.SCULK && block.getType() != Material.AIR && block.getType().isOccluding() == true && block.getRelative(BlockFace.UP).getType().isOccluding() == false) {
+                            if (block.getType() != Material.SCULK && block.getType() != Material.AIR && block.getType().isOccluding() && !block.getRelative(BlockFace.UP).getType().isOccluding()) {
 
-                                if (block.getRelative(BlockFace.UP).getType().isOccluding() == false) {
+                                if (!block.getRelative(BlockFace.UP).getType().isOccluding()) {
                                     block.getRelative(BlockFace.UP).setType(Material.AIR);
                                 }
                                 playSculkSpreadEffects(block, true, false);
@@ -470,7 +471,7 @@ new BukkitRunnable() {
                                 Bukkit.getScheduler().scheduleSyncDelayedTask(TilsU.plugin, new Runnable() {
                                     @Override
                                     public void run() {
-                                        if (block.getRelative(BlockFace.UP).getRelative(BlockFace.NORTH).getType().isOccluding() == false && block.getRelative(BlockFace.NORTH).getType() != Material.SCULK && block.getRelative(BlockFace.NORTH).getType() != Material.AIR && block.getRelative(BlockFace.NORTH).getType().isOccluding() == true) {
+                                        if (!block.getRelative(BlockFace.UP).getRelative(BlockFace.NORTH).getType().isOccluding() && block.getRelative(BlockFace.NORTH).getType() != Material.SCULK && block.getRelative(BlockFace.NORTH).getType() != Material.AIR && block.getRelative(BlockFace.NORTH).getType().isOccluding() == true) {
                                             block.getRelative(BlockFace.UP).getRelative(BlockFace.NORTH).setType(Material.AIR);
                                             block.getRelative(BlockFace.UP).getRelative(BlockFace.NORTH).setType(Material.SCULK_VEIN);
                                             if (block.getRelative(BlockFace.UP).getRelative(BlockFace.NORTH).getType() == Material.SCULK_VEIN) {
@@ -478,7 +479,7 @@ new BukkitRunnable() {
                                                 sculkVein.setFace(BlockFace.DOWN, true);
                                                 block.getRelative(BlockFace.UP).getRelative(BlockFace.NORTH).setBlockData(sculkVein);
                                             }
-                                            if (block.getRelative(BlockFace.UP).getRelative(BlockFace.EAST).getType().isOccluding() == false && block.getRelative(BlockFace.EAST).getType() != Material.SCULK && block.getRelative(BlockFace.EAST).getType() != Material.AIR && block.getRelative(BlockFace.EAST).getType().isOccluding() == true) {
+                                            if (!block.getRelative(BlockFace.UP).getRelative(BlockFace.EAST).getType().isOccluding() && block.getRelative(BlockFace.EAST).getType() != Material.SCULK && block.getRelative(BlockFace.EAST).getType() != Material.AIR && block.getRelative(BlockFace.EAST).getType().isOccluding() == true) {
                                                 block.getRelative(BlockFace.UP).getRelative(BlockFace.EAST).setType(Material.AIR);
                                                 block.getRelative(BlockFace.UP).getRelative(BlockFace.EAST).setType(Material.SCULK_VEIN);
                                                 if (block.getRelative(BlockFace.UP).getRelative(BlockFace.EAST).getType() == Material.SCULK_VEIN) {
@@ -487,7 +488,7 @@ new BukkitRunnable() {
                                                     block.getRelative(BlockFace.UP).getRelative(BlockFace.EAST).setBlockData(sculkVein);
                                                 }
                                             }
-                                            if (block.getRelative(BlockFace.UP).getRelative(BlockFace.SOUTH).getType().isOccluding() == false && block.getRelative(BlockFace.SOUTH).getType() != Material.SCULK && block.getRelative(BlockFace.SOUTH).getType() != Material.AIR && block.getRelative(BlockFace.SOUTH).getType().isOccluding() == true) {
+                                            if (!block.getRelative(BlockFace.UP).getRelative(BlockFace.SOUTH).getType().isOccluding() && block.getRelative(BlockFace.SOUTH).getType() != Material.SCULK && block.getRelative(BlockFace.SOUTH).getType() != Material.AIR && block.getRelative(BlockFace.SOUTH).getType().isOccluding() == true) {
                                                 block.getRelative(BlockFace.UP).getRelative(BlockFace.SOUTH).setType(Material.AIR);
                                                 block.getRelative(BlockFace.UP).getRelative(BlockFace.SOUTH).setType(Material.SCULK_VEIN);
                                                 if (block.getRelative(BlockFace.UP).getRelative(BlockFace.SOUTH).getType() == Material.SCULK_VEIN) {
@@ -496,7 +497,7 @@ new BukkitRunnable() {
                                                     block.getRelative(BlockFace.UP).getRelative(BlockFace.SOUTH).setBlockData(sculkVein);
                                                 }
                                             }
-                                            if (block.getRelative(BlockFace.UP).getRelative(BlockFace.WEST).getType().isOccluding() == false && block.getRelative(BlockFace.WEST).getType() != Material.SCULK && block.getRelative(BlockFace.WEST).getType() != Material.AIR && block.getRelative(BlockFace.WEST).getType().isOccluding() == true) {
+                                            if (!block.getRelative(BlockFace.UP).getRelative(BlockFace.WEST).getType().isOccluding() && block.getRelative(BlockFace.WEST).getType() != Material.SCULK && block.getRelative(BlockFace.WEST).getType() != Material.AIR && block.getRelative(BlockFace.WEST).getType().isOccluding() == true) {
                                                 block.getRelative(BlockFace.UP).getRelative(BlockFace.WEST).setType(Material.AIR);
                                                 block.getRelative(BlockFace.UP).getRelative(BlockFace.WEST).setType(Material.SCULK_VEIN);
                                                 if (block.getRelative(BlockFace.UP).getRelative(BlockFace.WEST).getType() == Material.SCULK_VEIN) {
@@ -510,7 +511,13 @@ new BukkitRunnable() {
                                 }, 5);
 
                                 spread(block.getLocation(), speed, timer + 1, length, speed, failCount);
-
+                            } else {
+                                if (block.getType().equals(Material.SCULK)) {
+                                    playSculkSpreadEffects(block, true, false);
+                                    spread(loc, 1, timer, length, 1, failCount + 1);
+                                } else {
+                                    spread(loc, 1, timer, length, 1, failCount);
+                                }
                             }
                         }
                     }, delay);

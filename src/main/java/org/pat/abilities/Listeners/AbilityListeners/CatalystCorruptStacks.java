@@ -84,7 +84,7 @@ public class CatalystCorruptStacks implements Listener {
 
         for (int i = y; i > -63; i--) {
             Location newLoc = new Location(location.getWorld(), location.getX(), i, location.getZ());
-            if (!Objects.equals(newLoc.getBlock().getType().toString(), "AIR") && newLoc.getBlock().getType() != Material.SHORT_GRASS && newLoc.getBlock().getType() != Material.TALL_GRASS && newLoc.getBlock().isSolid()) {
+            if (newLoc.getBlock().isSolid()) {
                 return newLoc.getBlock();
             }
         }
