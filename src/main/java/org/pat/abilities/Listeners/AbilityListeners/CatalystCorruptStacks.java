@@ -18,6 +18,7 @@ import org.pat.abilities.Objects.AbilityUtil;
 import org.pat.abilities.TilsU;
 
 import java.util.HashMap;
+import java.util.Objects;
 
 public class CatalystCorruptStacks implements Listener {
 
@@ -83,7 +84,7 @@ public class CatalystCorruptStacks implements Listener {
 
         for (int i = y; i > -63; i--) {
             Location newLoc = new Location(location.getWorld(), location.getX(), i, location.getZ());
-            if (newLoc.getBlock().getType().toString() != "AIR" && newLoc.getBlock().getType() != Material.SHORT_GRASS && newLoc.getBlock().getType() != Material.TALL_GRASS) {
+            if (!Objects.equals(newLoc.getBlock().getType().toString(), "AIR") && newLoc.getBlock().getType() != Material.SHORT_GRASS && newLoc.getBlock().getType() != Material.TALL_GRASS && newLoc.getBlock().isSolid()) {
                 return newLoc.getBlock();
             }
         }

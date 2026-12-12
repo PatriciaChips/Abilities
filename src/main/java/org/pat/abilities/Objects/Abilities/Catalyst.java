@@ -190,24 +190,24 @@ new BukkitRunnable() {
         for (Player damaged : corruptionStacks.keySet()) {
             if (damaged.getLocation().distance(p.getLocation()) < 30) {
                 org.bukkit.inventory.meta.Damageable bootsMeta = (org.bukkit.inventory.meta.Damageable) damaged.getEquipment().getBoots().getItemMeta();
-                bootsMeta.setDamage(bootsMeta.getDamage() + 5);
+                bootsMeta.setDamage(bootsMeta.getDamage() + corruptionStacks.get(damaged));
                 damaged.getEquipment().getBoots().setItemMeta(bootsMeta);
 
                 org.bukkit.inventory.meta.Damageable leggingsMeta = (org.bukkit.inventory.meta.Damageable) damaged.getEquipment().getLeggings().getItemMeta();
-                leggingsMeta.setDamage(leggingsMeta.getDamage() + 5);
+                leggingsMeta.setDamage(leggingsMeta.getDamage() + corruptionStacks.get(damaged));
                 damaged.getEquipment().getLeggings().setItemMeta(leggingsMeta);
 
                 org.bukkit.inventory.meta.Damageable chestplateMeta = (org.bukkit.inventory.meta.Damageable) damaged.getEquipment().getChestplate().getItemMeta();
-                chestplateMeta.setDamage(chestplateMeta.getDamage() + 5);
+                chestplateMeta.setDamage(chestplateMeta.getDamage() + corruptionStacks.get(damaged));
                 damaged.getEquipment().getChestplate().setItemMeta(chestplateMeta);
 
                 org.bukkit.inventory.meta.Damageable helmetMeta = (Damageable) damaged.getEquipment().getHelmet().getItemMeta();
-                helmetMeta.setDamage(helmetMeta.getDamage() + 5);
+                helmetMeta.setDamage(helmetMeta.getDamage() + corruptionStacks.get(damaged));
                 damaged.getEquipment().getHelmet().setItemMeta(helmetMeta);
                 p.getWorld().spawnParticle(Particle.BLOCK_CRUMBLE, damaged.getLocation().add(0, 0.5, 0), 20, 0.5, 0.5, 0.5, Material.SCULK.createBlockData());
                 damaged.getWorld().playSound(damaged.getLocation(), Sound.ENTITY_ITEM_BREAK, 1, 0.6f);
                 damaged.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 2, 20));
-                Catalyst.spread(getHighestBlockBelow((int) damaged.getLocation().y(), damaged.getLocation()).getLocation(), 0, 0, 10, 1, 0);
+                Catalyst.spread(getHighestBlockBelow((int) damaged.getLocation().y(), damaged.getLocation()).getLocation(), 0, 0, 5*corruptionStacks.get(damaged), 1, 0);
             }
             corruptionStacks.remove(damaged);
         }
