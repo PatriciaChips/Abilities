@@ -13,10 +13,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 import org.pat.abilities.Abilities;
 import org.pat.abilities.Listeners.AbilityLogic;
-import org.pat.abilities.Objects.Abilities.Bloodweaver;
-import org.pat.abilities.Objects.Abilities.Catalyst;
-import org.pat.abilities.Objects.Abilities.Frozone;
-import org.pat.abilities.Objects.Abilities.Test_Ability;
+import org.pat.abilities.Objects.Abilities.*;
 import org.pat.abilities.TilsU;
 
 import java.util.Collections;
@@ -57,7 +54,7 @@ public enum AbilityUtil {
                 builder.add(InterfaceActions.class, new Test_Ability() {
                 });
             }),
-        catalyst(Material.ECHO_SHARD, 10, 15, 0, 2, Tag.ITEMS_SWORDS, Tag.ITEMS_AXES, new Affinity[]{Affinity.movement}, ItemUseAnimation.BLOCK, ItemUseAnimation.BLOCK, 10, 30, null, null, null, null,
+        catalyst(Material.ECHO_SHARD, 10, 15, 0, 2, Tag.ITEMS_SWORDS, Tag.ITEMS_AXES, new Affinity[]{Affinity.combat}, ItemUseAnimation.BLOCK, ItemUseAnimation.BLOCK, 10, 30, null, null, null, null,
             "Place beacon / Sonic boom",
             "Absorb",
             "Burrow",
@@ -71,6 +68,19 @@ public enum AbilityUtil {
                 builder -> {
                     builder.add(InterfaceActions.class, new Catalyst() {
                     });
+            }),
+    alchemist(Material.SPLASH_POTION, 10, 15, 0, 2, Tag.ITEMS_ENCHANTABLE_CROSSBOW, Tag.ITEMS_SWORDS, new Affinity[]{Affinity.combat}, ItemUseAnimation.BLOCK, ItemUseAnimation.BLOCK, 5, 5, null, null, null, null,
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            builder -> {
+                builder.add(InterfaceActions.class, new Alchemist() {
+                });
             }),
     bloodweaver(Material.REDSTONE, 0, 0, 30, 1, Tag.ITEMS_SWORDS, Tag.ITEMS_AXES, new Affinity[]{Affinity.combat, Affinity.movement}, ItemUseAnimation.BRUSH, ItemUseAnimation.BLOCK, 6, 2, null, null, null, null,
             "Vital Kunai",

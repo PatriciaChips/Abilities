@@ -11,6 +11,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.pat.abilities.Commands.Ability;
 import org.pat.abilities.Commands.Abug;
 import org.pat.abilities.Listeners.*;
+import org.pat.abilities.Listeners.AbilityListeners.AlchemistCrossbow;
 import org.pat.abilities.Listeners.AbilityListeners.CatalystCorruptStacks;
 import org.pat.abilities.Listeners.AbilityListeners.FrozoneEvents;
 import org.pat.abilities.Objects.Abilities.Catalyst;
@@ -58,6 +59,7 @@ public final class Abilities extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new ClickInv(), this);
         getServer().getPluginManager().registerEvents(new CatalystCorruptStacks(), this);
         getServer().getPluginManager().registerEvents(new FrozoneEvents(), this);
+        getServer().getPluginManager().registerEvents(new AlchemistCrossbow(),this);
 
     }
 
