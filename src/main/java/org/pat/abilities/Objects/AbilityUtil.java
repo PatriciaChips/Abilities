@@ -69,7 +69,7 @@ public enum AbilityUtil {
                     builder.add(InterfaceActions.class, new Catalyst() {
                     });
             }),
-    alchemist(Material.SPLASH_POTION, 10, 15, 0, 2, Tag.ITEMS_ENCHANTABLE_CROSSBOW, Tag.ITEMS_SWORDS, new Affinity[]{Affinity.combat}, ItemUseAnimation.BLOCK, ItemUseAnimation.BLOCK, 5, 5, null, null, null, null,
+    alchemist(Material.SPLASH_POTION, 10, 15, 0, 2, Tag.ITEMS_ENCHANTABLE_CROSSBOW, Tag.ITEMS_SWORDS, new Affinity[]{Affinity.combat}, ItemUseAnimation.BLOCK, ItemUseAnimation.BLOCK, 5, 16, null, null, null, null,
             "",
             "",
             "",

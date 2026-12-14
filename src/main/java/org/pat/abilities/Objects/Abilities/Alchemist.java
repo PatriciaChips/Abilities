@@ -2,9 +2,13 @@ package org.pat.abilities.Objects.Abilities;
 
 import io.papermc.paper.event.player.AsyncChatCommandDecorateEvent;
 import org.bukkit.*;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.SplashPotion;
+import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.potion.PotionType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.pat.abilities.Listeners.AbilityListeners.AlchemistCrossbow;
@@ -14,6 +18,8 @@ import org.pat.pattyEssentialsV3.Utils;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.pat.abilities.Listeners.AbilityListeners.AlchemistCrossbow.secondaryChargeEffect;
 
 public interface Alchemist extends InterfaceActions {
 
@@ -34,6 +40,7 @@ public interface Alchemist extends InterfaceActions {
 
     String abilityName = "alchemist";
 
+
     @Override
     default void runPrimaryCharge(Player p, AbilityUtil ability) {
 
@@ -41,6 +48,17 @@ public interface Alchemist extends InterfaceActions {
 
     @Override
     default void runSecondaryCharge(Player p, AbilityUtil ability) {
+        secondaryChargeEffect = new BukkitRunnable() {
+            int radius = 3;
+            @Override
+            public void run() {
+                playCircleEffect(p,p.getLocation().clone().add(0,0.5,0),radius,Color.WHITE,true);
+                radius-=1;
+                if (radius <= 0) {
+                    cancel();
+                }
+            }
+        }.runTaskTimer(Utils.plugin,0,2);
     }
 
     @Override
@@ -49,6 +67,7 @@ public interface Alchemist extends InterfaceActions {
 
     @Override
     default void cancelSecondaryCharge(Player p, AbilityUtil ability) {
+        secondaryChargeEffect.cancel();
     }
 
     @Override
@@ -59,76 +78,75 @@ public interface Alchemist extends InterfaceActions {
 
     @Override
     default void runSecondary(Player p, AbilityUtil ability) {
-        AlchemistCrossbow.empowered.put(p,true);
-        List<PotionEffect> effectsToRemove = new ArrayList<>();
-        for (PotionEffect effects : p.getActivePotionEffects()) {
-            if (NEGATIVE_EFFECTS.contains(effects.getType())) {
-                effectsToRemove.add(effects);
+        secondaryChargeEffect.cancel();
+        p.getWorld().playSound(p.getLocation(),Sound.ENTITY_ZOMBIE_VILLAGER_CURE,0.5f,1.1f);
+        List<PotionEffect> debuffsToAfflict = new ArrayList<>();
+        for (PotionEffectType potionEffectType : Alchemist.NEGATIVE_EFFECTS) {
+            if (p.hasPotionEffect(potionEffectType)) {
+                p.removePotionEffect(potionEffectType);
+                debuffsToAfflict.add(p.getPotionEffect(potionEffectType));
             }
         }
-        p.getActivePotionEffects().removeAll(effectsToRemove);
-        p.playSound(p.getLocation(),Sound.ENTITY_VILLAGER_WORK_CLERIC,1,1);
-        double RADIUS = 0.7;
-        int POINTS = 32;
-        int TOTAL_ROTATIONS = 1;
-        int ROTATION_TICKS = 16;
-        Location effectLocation = p.getLocation().clone().add(0,0.1,0);
-        BukkitTask task = new BukkitRunnable() {
+        Location effectLocation = p.getLocation().clone().add(0,0.7,0);
+        Color color = Color.WHITE;
+        PotionMeta potionMeta = null;
+        boolean instant = false;
+        for (int i = 9; i < 36; i++) {
+            if (p.getInventory().getItem(i) == null) continue;
+            if (p.getInventory().getItem(i).getType().equals(Material.TIPPED_ARROW)) {
+                PotionMeta meta = (PotionMeta) p.getInventory().getItem(i).getItemMeta();
+                List<PotionEffect> updatedEffects = new ArrayList<>();
+                for (int y = 0; y < meta.getAllEffects().size(); y++) {
 
-            int tick = 0;
+                    PotionEffect oldPotionEffect = meta.getAllEffects().get(y);
+                    if (Alchemist.NEGATIVE_EFFECTS.contains(oldPotionEffect.getType())) {
+                        updatedEffects.add(new PotionEffect(oldPotionEffect.getType(), oldPotionEffect.getDuration() / 4, oldPotionEffect.getAmplifier()));
+                    } else {
+                        updatedEffects.add(new PotionEffect(oldPotionEffect.getType(), oldPotionEffect.getDuration(), oldPotionEffect.getAmplifier()));
+                    }
+                }
+                meta.clearCustomEffects();
+                for (PotionEffect potionEffect : updatedEffects) {
+                    meta.addCustomEffect(potionEffect,false);
+                }
+                potionMeta = meta;
+                color = meta.getBasePotionType().getEffectType().getColor();
+                if (meta.getBasePotionType().equals(PotionType.HEALING) || meta.getBasePotionType().equals(PotionType.STRONG_HEALING) || meta.getBasePotionType().equals(PotionType.HARMING) || meta.getBasePotionType().equals(PotionType.STRONG_HARMING)) {
+                    instant = true;
+                }
+                break;
+            }
+        }
 
+        Color finalColor = color;
+        boolean finalInstant = instant;
+        PotionMeta finalPotionMeta = potionMeta;
+        new BukkitRunnable() {
+            int maxRadius = 9;
+            int radius = 1;
             @Override
             public void run() {
-
-                if (!p.isOnline() || tick >= ROTATION_TICKS * TOTAL_ROTATIONS) {
+                playCircleEffect(p,effectLocation,radius,finalColor, finalInstant);
+                radius++;
+                for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+                    if (onlinePlayer == p) continue;
+                    if (onlinePlayer.getGameMode() != GameMode.SURVIVAL) continue;
+                    if (onlinePlayer.getLocation().distance(effectLocation) <= radius) {
+                        for (PotionEffect potionEffect : debuffsToAfflict) {
+                            onlinePlayer.addPotionEffect(potionEffect);
+                        }
+                        if (radius == 9) {
+                            SplashPotion SplashPotion = (SplashPotion) p.getWorld().spawnEntity(onlinePlayer.getLocation(), EntityType.SPLASH_POTION);
+                            SplashPotion.setPotionMeta(finalPotionMeta);
+                            SplashPotion.splash();
+                        }
+                    }
+                }
+                if (radius >= maxRadius) {
                     cancel();
-                    return;
                 }
-
-                Location center = effectLocation;
-
-                // Two complete rotations
-                double rotation = (2 * Math.PI * tick) / ROTATION_TICKS;
-
-                for (int i = 0; i < POINTS; i++) {
-
-                    double angle = rotation +
-                            (2 * Math.PI * i / POINTS);
-
-                    double x = Math.cos(angle) * RADIUS;
-                    double z = Math.sin(angle) * RADIUS;
-
-                    Location particleLocation = center.clone()
-                            .add(x, 0, z);
-
-                    // Cycling rainbow potion particles
-                    float hue = (float) (
-                            ((double) i / POINTS + (double) tick / 160) % 1.0
-                    );
-
-                    int rgb = java.awt.Color.HSBtoRGB(hue, 1.0f, 1.0f);
-
-                    Color color = Color.fromRGB(
-                            (rgb >> 16) & 0xFF,
-                            (rgb >> 8) & 0xFF,
-                            rgb & 0xFF
-                    );
-
-                    p.getWorld().spawnParticle(
-                            Particle.ENTITY_EFFECT,
-                            particleLocation,
-                            1,
-                            0.01,
-                            0.01,
-                            0.01,
-                            0,color
-                    );
-                }
-
-                tick++;
             }
-
-        }.runTaskTimer(Utils.plugin, 0L, 1L);
+        }.runTaskTimer(Utils.plugin,0,1);
     }
 
     @Override
@@ -138,9 +156,6 @@ public interface Alchemist extends InterfaceActions {
 
     @Override
     default boolean tickPassive(Player p, AbilityUtil ability) {
-        if (AlchemistCrossbow.empowered.get(p)) {
-            p.sendActionBar(ChatColor.GOLD + "EMPOWERED!");
-        }
         return true;
     }
 
@@ -164,4 +179,18 @@ public interface Alchemist extends InterfaceActions {
         add(PotionEffectType.INFESTED);
         add(PotionEffectType.WEAVING);
     }};
+
+     static void playCircleEffect(Player player, Location loc, double radius, Color color, boolean instant) {
+        for (double angle = 0; angle < 2 * Math.PI; angle += Math.PI / 36) {
+            final double x = radius * Math.cos(angle);
+            final double z = radius * Math.sin(angle);
+
+            loc.add(x, 0, z);
+            // Spawn the particle at Location loc.
+            loc.getWorld().spawnParticle(instant ? Particle.INSTANT_EFFECT : Particle.EFFECT,loc,1,0.01,0.01,0.01,0,new Particle.Spell(color,2));
+            loc.subtract(x, 0, z);
+
+
+        }
+    }
 }

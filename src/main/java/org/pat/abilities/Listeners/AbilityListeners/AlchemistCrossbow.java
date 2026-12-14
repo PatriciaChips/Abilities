@@ -19,6 +19,7 @@ import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scheduler.BukkitTask;
 import org.pat.abilities.Objects.Abilities.Alchemist;
 import org.pat.abilities.Objects.AbilityUtil;
 import org.pat.abilities.TilsU;
@@ -29,7 +30,7 @@ import java.util.HashMap;
 import java.util.List;
 
 public class AlchemistCrossbow implements Listener {
-
+    public static BukkitTask secondaryChargeEffect = null;
     public static HashMap<Player,Boolean> empowered = new HashMap<>();
     private static List<PotionEffectType> NEGATIVE_EFFECTS = new ArrayList<>() {{
        add(PotionEffectType.POISON);
@@ -58,19 +59,10 @@ public class AlchemistCrossbow implements Listener {
                     for (int i = 0; i < meta.getAllEffects().size(); i++) {
 
                         PotionEffect oldPotionEffect = meta.getAllEffects().get(i);
-                        if (empowered.get(p)) {
-                            if (NEGATIVE_EFFECTS.contains(oldPotionEffect.getType())) {
-                                updatedEffects.add(new PotionEffect(oldPotionEffect.getType(), oldPotionEffect.getDuration() / 8, oldPotionEffect.getAmplifier() + 1));
-                            } else {
-                                updatedEffects.add(new PotionEffect(oldPotionEffect.getType(), oldPotionEffect.getDuration(), oldPotionEffect.getAmplifier() + 1));
-                            }
-                            empowered.put(p,false);
+                        if (Alchemist.NEGATIVE_EFFECTS.contains(oldPotionEffect.getType())) {
+                            updatedEffects.add(new PotionEffect(oldPotionEffect.getType(), oldPotionEffect.getDuration() / 4, oldPotionEffect.getAmplifier()));
                         } else {
-                            if (Alchemist.NEGATIVE_EFFECTS.contains(oldPotionEffect.getType())) {
-                                updatedEffects.add(new PotionEffect(oldPotionEffect.getType(), oldPotionEffect.getDuration() / 4, oldPotionEffect.getAmplifier()));
-                            } else {
-                                updatedEffects.add(new PotionEffect(oldPotionEffect.getType(), oldPotionEffect.getDuration(), oldPotionEffect.getAmplifier()));
-                            }
+                            updatedEffects.add(new PotionEffect(oldPotionEffect.getType(), oldPotionEffect.getDuration(), oldPotionEffect.getAmplifier()));
                         }
                     }
                     meta.clearCustomEffects();
@@ -79,6 +71,9 @@ public class AlchemistCrossbow implements Listener {
                     }
 
                     if (p.getInventory().getItemInMainHand().getEnchantments().containsKey(Enchantment.MULTISHOT)) {
+
+                        // going through player's inventory from top left corner and adding all unique arrows to a list.
+                        // doing this because we're trying to shoot 3 different kinds of potions if the player has enough for it.
                         ItemStack arrowToAdd = null;
                         List<ItemStack> tippedArrows = new ArrayList<>();
                         tippedArrows.add(arrow.getItemStack());
@@ -105,12 +100,31 @@ public class AlchemistCrossbow implements Listener {
                                 tippedArrows.add(arrow.getItemStack());
                             }
                         }
+                        // go through all saved arrows for multishot and nerf the effects if they're debuffs.
+                        for (ItemStack arrows : tippedArrows) {
+                            updatedEffects.clear();
+                            PotionMeta tippedMeta = (PotionMeta) arrows.getItemMeta();
+                            for (int i = 0; i < tippedMeta.getAllEffects().size(); i++) {
+
+                                PotionEffect oldPotionEffect = tippedMeta.getAllEffects().get(i);
+                                if (Alchemist.NEGATIVE_EFFECTS.contains(oldPotionEffect.getType())) {
+                                    updatedEffects.add(new PotionEffect(oldPotionEffect.getType(), oldPotionEffect.getDuration() / 4, oldPotionEffect.getAmplifier()));
+                                } else {
+                                    updatedEffects.add(new PotionEffect(oldPotionEffect.getType(), oldPotionEffect.getDuration(), oldPotionEffect.getAmplifier()));
+                                }
+                            }
+                            tippedMeta.clearCustomEffects();
+                            for (PotionEffect potionEffect : updatedEffects) {
+                                tippedMeta.addCustomEffect(potionEffect,false);
+                            }
+                        }
+                        // spawning the potions with updated meta for multishot
                         SplashPotion splashPotion = (SplashPotion) e.getEntity().getWorld().spawnEntity(e.getEntity().getLocation(), EntityType.SPLASH_POTION);
                         splashPotion.setPotionMeta(((PotionMeta) tippedArrows.get(0).getItemMeta()));
                         splashPotion.getLocation().setDirection(arrow.getLocation().getDirection());
                         splashPotion.setVelocity(arrow.getVelocity().rotateAroundY(Math.toRadians(-15)));
                         splashPotion.setShooter(p);
-
+                        // the only thing that actually influences the direction for projectiles is the velocity.
                         SplashPotion splashPotion2 = (SplashPotion) e.getEntity().getWorld().spawnEntity(e.getEntity().getLocation(), EntityType.SPLASH_POTION);
                         splashPotion2.setPotionMeta(((PotionMeta) tippedArrows.get(1).getItemMeta()));
                         splashPotion2.getLocation().setDirection(arrow.getLocation().getDirection().rotateAroundY(Math.toRadians(-45)));
